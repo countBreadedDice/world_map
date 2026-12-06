@@ -119,10 +119,10 @@
     "react-dom": "^19.0.0",
     "three": "^0.171.0",
     "tsx": "^4.19.2",
-    "tsup": "^8.3.5",
+    "tsup": "^9.0.0",
     "typescript": "^5.7.2",
-    "vite": "^6.0.5",
-    "vitest": "^2.1.8",
+    "vite": "^6.4.6",
+    "vitest": "^5.1.2",
     "world-atlas": "^2.0.2",
     "world-countries": "^5.0.0"
   }
