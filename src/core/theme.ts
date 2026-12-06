@@ -26,6 +26,8 @@ export interface ThemePalette {
   contextFill: string;
   /** Fill for countries with no data value. */
   noDataFill: string;
+  /** Fill for the selected country (overrides the choropleth when set). */
+  selectedFill: string;
   /** Fill for disabled countries. */
   disabledFill: string;
   /** Color of country/area labels. */
@@ -57,6 +59,7 @@ export const LIGHT_THEME: ThemePalette = {
   selectedStroke: "#1d4ed8",
   contextFill: "#eef2f5",
   noDataFill: "#e5e7eb",
+  selectedFill: "#93c5fd",
   disabledFill: "#cbd5e1",
   labelFill: "#334155",
   labelHalo: "rgb(255 255 255 / 70%)",
@@ -75,6 +78,7 @@ export const DARK_THEME: ThemePalette = {
   selectedStroke: "#93c5fd",
   contextFill: "#1e293b",
   noDataFill: "#1e293b",
+  selectedFill: "#60a5fa",
   disabledFill: "#475569",
   labelFill: "#e2e8f0",
   labelHalo: "rgb(11 18 32 / 75%)",
@@ -95,6 +99,7 @@ export const THEME_CSS_VARS: Record<keyof ThemePalette, string> = {
   contextFill: "--wm-context-fill",
   noDataFill: "--wm-nodata-fill",
   disabledFill: "--wm-disabled-fill",
+  selectedFill: "--wm-selected-fill",
   labelFill: "--wm-label-fill",
   labelHalo: "--wm-label-halo",
   border: "--wm-border",

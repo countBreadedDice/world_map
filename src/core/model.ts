@@ -1,5 +1,5 @@
 import type { CountryFeature } from "../data/types.js";
-import { createColorResolver, resolveColor } from "./colors.js";
+import { createColorResolver } from "./colors.js";
 import { FeatureIndex } from "./feature-index.js";
 import { resolveScope } from "./scope.js";
 import type {
@@ -96,12 +96,15 @@ export function buildRenderModel({ options, index, selectedIds, hoveredId, focus
       focused,
       disabled,
     };
-    const color = interactive ? resolveColor(colorResolver, datum, feature) : undefined;
+    const scaleColor = interactive && options.colorScale
+      ? colorResolver(datum?.value ?? null, feature)
+      : undefined;
+    const explicitColor = interactive ? datum?.color : undefined;
     const style: RegionStyle = {
       ...resolveSetting(options.styles?.base, baseContext),
-      ...(color ? { fill: color } : {}),
       ...(noData ? resolveSetting(options.styles?.noData, baseContext) : {}),
       ...datum?.style,
+      ...(explicitColor !== undefined ? { fill: explicitColor } : {}),
       ...(hovered ? resolveSetting(options.styles?.hover, baseContext) : {}),
       ...(focused ? resolveSetting(options.styles?.focus, baseContext) : {}),
       ...(selected ? resolveSetting(options.styles?.selected, baseContext) : {}),
@@ -114,7 +117,7 @@ export function buildRenderModel({ options, index, selectedIds, hoveredId, focus
     return {
       ...baseContext,
       key: feature.id,
-      color,
+      color: scaleColor,
       label,
       tooltip: datum?.tooltip,
       href: datum?.href,

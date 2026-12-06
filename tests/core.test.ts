@@ -46,8 +46,8 @@ describe("values and styles", () => {
       data: { FR: 0, DE: 100 },
       colorScale: { type: "linear", domain: [0, 100], range: ["#000000", "#ffffff"] },
     });
-    expect(result.regions.find((region) => region.key === "FR")?.style.fill).toBe("#000000");
-    expect(result.regions.find((region) => region.key === "DE")?.style.fill).toBe("#ffffff");
+    expect(result.regions.find((region) => region.key === "FR")?.color).toBe("#000000");
+    expect(result.regions.find((region) => region.key === "DE")?.color).toBe("#ffffff");
   });
 
   it("supports threshold and ordinal scales", () => {
@@ -56,13 +56,13 @@ describe("values and styles", () => {
       data: { FR: 12 },
       colorScale: { type: "threshold", domain: [10, 20], range: ["a", "b", "c"] },
     });
-    expect(threshold.regions[0]?.style.fill).toBe("b");
+    expect(threshold.regions[0]?.color).toBe("b");
     const ordinal = model({
       scope: { type: "countries", ids: ["FR"] },
       data: { FR: "category" },
       colorScale: { type: "ordinal", domain: ["category"], range: ["red"] },
     });
-    expect(ordinal.regions[0]?.style.fill).toBe("red");
+    expect(ordinal.regions[0]?.color).toBe("red");
   });
 
   it("applies explicit region overrides after scale colors and interaction styles last", () => {

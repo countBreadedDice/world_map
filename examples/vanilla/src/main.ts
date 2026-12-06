@@ -57,7 +57,7 @@ rotate.addEventListener("change", () => map.update({ globe: { autoRotate: rotate
 theme.addEventListener("change", () => map.update({ theme: theme.value as "light" | "dark" | "auto" | "none" }));
 accent.addEventListener("input", () => {
   const color = accent.value;
-  map.update({ themeColors: { accent: color, hoverStroke: color, selectedStroke: color, countryHoverFill: color } });
+  map.update({ themeColors: { accent: color, hoverStroke: color, selectedStroke: color, countryHoverFill: color, selectedFill: color } });
 });
 byId("randomize").addEventListener("click", () => {
   values = Object.fromEntries(world.features.map((feature) => [feature.id, Math.round(random() * 100)]));

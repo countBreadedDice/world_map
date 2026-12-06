@@ -27,6 +27,7 @@ export default function Page() {
     hoverStroke: accent,
     selectedStroke: accent,
     countryHoverFill: accent,
+    selectedFill: accent,
   };
 
   return (

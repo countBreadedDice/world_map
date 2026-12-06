@@ -213,7 +213,7 @@ styles: {
 }
 ```
 
-Resolution order is theme/renderer default → base → color scale → region overrides → interaction state. More specific interaction styles win.
+Resolution order for fills is explicit region `style` → selection/hover palette role → choropleth (`color`/`colorScale`) → theme default. This means a selected or hovered country shows its `selectedFill`/`countryHoverFill` even when a color scale is in use, so an accent color is clearly visible. Stroke follows the same explicit → selected/hover → default order.
 
 ## Theming
 
@@ -231,6 +231,7 @@ createWorldMap("#map", {
     contextFill: "#f1f5f9",
     noDataFill: "#f1f5f9",
     disabledFill: "#cbd5e1",
+    selectedFill: "#93c5fd",   // fill of the selected country (overrides the choropleth)
     labelFill: "#334155",
     labelHalo: "rgb(255 255 255 / 70%)",
     border: "rgb(15 23 42 / 12%)", // container border/divider (adapts to theme)

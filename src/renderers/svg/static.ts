@@ -25,13 +25,15 @@ const standaloneStyles = `
 function attributes(region: RenderRegion, palette: ThemePalette) {
   const fill = region.style.fill ?? (region.disabled
     ? palette.disabledFill
-    : !region.interactive
-      ? palette.contextFill
-      : region.state === "noData"
-        ? palette.noDataFill
-        : region.hovered
-          ? palette.countryHoverFill
-          : palette.countryFill);
+    : region.selected
+      ? palette.selectedFill
+      : region.hovered
+        ? palette.countryHoverFill
+        : !region.interactive
+          ? palette.contextFill
+          : region.state === "noData"
+            ? palette.noDataFill
+            : region.color ?? palette.countryFill);
   const stroke = region.style.stroke ?? (region.selected ? palette.selectedStroke : palette.countryStroke);
   const strokeWidth = region.style.strokeWidth ?? (region.selected ? 1.6 : 0.6);
   return [

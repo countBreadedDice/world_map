@@ -14,13 +14,15 @@ function applyStyle(path: SVGPathElement, region: RenderRegion) {
   const { style } = region;
   const fill = style.fill ?? (region.disabled
     ? "var(--wm-disabled-fill)"
-    : !region.interactive
-      ? "var(--wm-context-fill)"
-      : region.state === "noData"
-        ? "var(--wm-nodata-fill)"
-        : region.hovered
-          ? "var(--wm-country-hover-fill)"
-          : "var(--wm-country-fill)");
+    : region.selected
+      ? "var(--wm-selected-fill)"
+      : region.hovered
+        ? "var(--wm-country-hover-fill)"
+        : !region.interactive
+          ? "var(--wm-context-fill)"
+          : region.state === "noData"
+            ? "var(--wm-nodata-fill)"
+            : region.color ?? "var(--wm-country-fill)");
   const stroke = style.stroke ?? (region.selected
     ? "var(--wm-selected-stroke)"
     : region.hovered || region.focused

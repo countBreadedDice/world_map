@@ -349,13 +349,15 @@ export class GlobeRenderer implements MapRenderer {
       const palette = this.model?.theme.palette ?? LIGHT_THEME;
       const fallbackFill = region.disabled
         ? palette.disabledFill
-        : !region.interactive
-          ? palette.contextFill
-          : region.state === "noData"
-            ? palette.noDataFill
-            : region.hovered
-              ? palette.countryHoverFill
-              : palette.countryFill;
+        : region.selected
+          ? palette.selectedFill
+          : region.hovered
+            ? palette.countryHoverFill
+            : !region.interactive
+              ? palette.contextFill
+              : region.state === "noData"
+                ? palette.noDataFill
+                : region.color ?? palette.countryFill;
       const fallbackStroke = region.selected
         ? palette.selectedStroke
         : region.hovered || region.focused

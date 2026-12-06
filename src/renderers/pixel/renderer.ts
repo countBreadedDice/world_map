@@ -110,10 +110,11 @@ function createColorSnapper(model: RenderModel): (color: string) => string {
 function regionFill(region: RenderRegion, palette: ThemePalette): string {
   if (region.style.fill !== undefined) return region.style.fill;
   if (region.disabled) return palette.disabledFill;
+  if (region.selected) return palette.selectedFill;
+  if (region.hovered) return palette.countryHoverFill;
   if (!region.interactive) return palette.contextFill;
   if (region.state === "noData") return palette.noDataFill;
-  if (region.hovered) return palette.countryHoverFill;
-  return palette.countryFill;
+  return region.color ?? palette.countryFill;
 }
 
 function regionStroke(region: RenderRegion, palette: ThemePalette): string {
