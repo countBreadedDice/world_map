@@ -23,6 +23,7 @@ import type {
   RenderModel,
   RenderRegion,
 } from "../../core/types.js";
+import { LIGHT_THEME } from "../../core/theme.js";
 import { clampViewportScale } from "../../core/renderer.js";
 import { findFeatureAtCoordinates } from "../../geometry/projection.js";
 
@@ -30,15 +31,6 @@ const SPHERE_RADIUS = 1;
 const CAMERA_DISTANCE = 3.2;
 const MAX_LATITUDE = 89.9;
 const DRAG_THRESHOLD = 3;
-const OCEAN_FILL = "#e5edf3";
-const COUNTRY_FILL = "#d5dce5";
-const CONTEXT_FILL = "#e2e6eb";
-const DISABLED_FILL = "#c7cdd5";
-const NO_DATA_FILL = "#e5e7eb";
-const HOVER_FILL = "#a8c9e8";
-const COUNTRY_STROKE = "#ffffff";
-const ACTIVE_STROKE = "#1d4ed8";
-const SELECTED_STROKE = "#2563eb";
 
 function clampLatitude(latitude: number): number {
   return Math.min(MAX_LATITUDE, Math.max(-MAX_LATITUDE, latitude));
@@ -212,7 +204,8 @@ export class GlobeRenderer implements MapRenderer {
     this.updateFocusedCountryData();
 
     this.canvas.tabIndex = model.interactive.keyboard && this.activeRegions.length > 0 ? 0 : -1;
-    this.syncBackground(model.globe.background);
+    const background = model.globe.background === "transparent" ? model.theme.palette.background : model.globe.background;
+    this.syncBackground(background);
     this.syncTexture(model.globe.textureResolution);
 
     const cameraOptions = model.globe.camera;
@@ -329,7 +322,11 @@ export class GlobeRenderer implements MapRenderer {
 
     context.save();
     context.clearRect(0, 0, canvas.width, canvas.height);
-    context.fillStyle = OCEAN_FILL;
+    const texturePalette = this.model?.theme.palette ?? LIGHT_THEME;
+    const ocean = texturePalette.background !== "transparent"
+      ? texturePalette.background
+      : texturePalette.contextFill;
+    context.fillStyle = ocean;
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.lineJoin = "round";
     context.lineCap = "round";
@@ -349,20 +346,21 @@ export class GlobeRenderer implements MapRenderer {
     regions: RenderRegion[],
   ): void {
     for (const region of regions) {
+      const palette = this.model?.theme.palette ?? LIGHT_THEME;
       const fallbackFill = region.disabled
-        ? DISABLED_FILL
+        ? palette.disabledFill
         : !region.interactive
-          ? CONTEXT_FILL
+          ? palette.contextFill
           : region.state === "noData"
-            ? NO_DATA_FILL
+            ? palette.noDataFill
             : region.hovered
-              ? HOVER_FILL
-              : COUNTRY_FILL;
+              ? palette.countryHoverFill
+              : palette.countryFill;
       const fallbackStroke = region.selected
-        ? SELECTED_STROKE
+        ? palette.selectedStroke
         : region.hovered || region.focused
-          ? ACTIVE_STROKE
-          : COUNTRY_STROKE;
+          ? palette.hoverStroke
+          : palette.countryStroke;
       const opacity = finiteOr(region.style.opacity, region.disabled ? 0.5 : 1);
       const strokeWidth = finiteOr(
         region.style.strokeWidth,

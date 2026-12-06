@@ -215,21 +215,41 @@ styles: {
 
 Resolution order is theme/renderer default → base → color scale → region overrides → interaction state. More specific interaction styles win.
 
-SVG can also be themed with CSS variables:
+## Theming
 
-```css
-.my-map {
-  --wm-country-fill: #e2e8f0;
-  --wm-country-hover-fill: #bfdbfe;
-  --wm-country-stroke: white;
-  --wm-hover-stroke: #3b82f6;
-  --wm-selected-stroke: #1d4ed8;
-  --wm-nodata-fill: #f1f5f9;
-  --wm-label-fill: #334155;
-}
+The map ships with a unified color palette shared by **all three renderers** (SVG, pixel, globe). SVG is themed through CSS custom properties (so you can still override in CSS), while the canvas and WebGL renderers receive the same resolved colors in JavaScript — so a single setting keeps every mode in sync.
+
+```ts
+createWorldMap("#map", {
+  theme: "auto", // "light" | "dark" | "auto" (follows prefers-color-scheme) | "none"
+  themeColors: {
+    countryFill: "#e2e8f0",
+    countryHoverFill: "#bfdbfe",
+    countryStroke: "white",
+    hoverStroke: "#3b82f6",
+    selectedStroke: "#1d4ed8",
+    contextFill: "#f1f5f9",
+    noDataFill: "#f1f5f9",
+    disabledFill: "#cbd5e1",
+    labelFill: "#334155",
+    labelHalo: "rgb(255 255 255 / 70%)",
+    accent: "#2563eb",        // focus ring, selection highlight, legend emphasis
+    background: "transparent", // map background (transparent lets the page show through)
+    tooltipBackground: "#0f172a",
+    tooltipColor: "#ffffff",
+  },
+});
 ```
 
-Use `className: "my-map"` in the map options. Canvas and globe modes resolve colors in JavaScript, so use the `styles` option rather than CSS variables for those renderers.
+`theme: "dark"` applies a cohesive dark palette everywhere. `theme: "auto"` follows the OS `prefers-color-scheme` and live-updates when it changes. `theme: "none"` skips the built-in palettes entirely, letting your own CSS (via `className`) fully control the look — in that mode only the canvas/globe renderers fall back to the light palette.
+
+You can still override individual CSS variables directly (the SVG renderer reads them, and the orchestrator also injects the resolved palette as inline variables):
+
+```css
+.my-map { --wm-country-fill: #e2e8f0; --wm-label-fill: #334155; }
+```
+
+Use `className: "my-map"` in the map options.
 
 ## Pixel mode
 

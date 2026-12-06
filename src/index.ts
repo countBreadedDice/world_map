@@ -6,6 +6,14 @@ export { manifest } from "./data/manifest.js";
 export { FeatureIndex, asDataset, normalizeId } from "./core/feature-index.js";
 export { resolveScope, validateScope } from "./core/scope.js";
 export { interpolateColor } from "./core/colors.js";
+export {
+  resolveTheme,
+  prefersDarkMode,
+  applyThemeToElement,
+  LIGHT_THEME,
+  DARK_THEME,
+  THEME_CSS_VARS,
+} from "./core/theme.js";
 
 export type { AreaDefinition, CountryFeature, CountryProperties, MapDataset } from "./data/types.js";
 export type {
@@ -31,4 +39,5 @@ export type {
   WorldMapInstance,
   WorldMapOptions,
 } from "./core/types.js";
+export type { ThemeName, ThemePalette, ResolvedTheme } from "./core/theme.js";
 export type { StaticSvgOptions } from "./renderers/svg/static.js";

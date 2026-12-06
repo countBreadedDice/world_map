@@ -1,0 +1,132 @@
+/**
+ * Central theming for all renderers.
+ *
+ * SVG is themed through CSS custom properties (so users can still override via
+ * CSS), while the canvas (pixel) and WebGL (globe) renderers cannot read CSS
+ * variables and instead receive the resolved palette as concrete colors. Both
+ * paths derive from the same {@link ThemePalette}, so every renderer matches.
+ */
+
+export type ThemeName = "light" | "dark" | "auto" | "none";
+
+export interface ThemePalette {
+  /** Map background. `transparent` lets the surrounding page show through. */
+  background: string;
+  /** Fill for interactive (primary scope) countries. */
+  countryFill: string;
+  /** Fill for a hovered interactive country. */
+  countryHoverFill: string;
+  /** Stroke between countries. */
+  countryStroke: string;
+  /** Stroke for the currently hovered country. */
+  hoverStroke: string;
+  /** Stroke for the selected country. */
+  selectedStroke: string;
+  /** Fill for non-interactive context countries (e.g. world context). */
+  contextFill: string;
+  /** Fill for countries with no data value. */
+  noDataFill: string;
+  /** Fill for disabled countries. */
+  disabledFill: string;
+  /** Color of country/area labels. */
+  labelFill: string;
+  /** Halo (stroke) behind labels so they stay legible over any fill. */
+  labelHalo: string;
+  /** Accent used for focus rings, selection highlights and legend emphasis. */
+  accent: string;
+  /** Tooltip background. */
+  tooltipBackground: string;
+  /** Tooltip text color. */
+  tooltipColor: string;
+}
+
+export type ResolvedTheme = {
+  /** Resolved name; `auto` collapses to `light` or `dark`, `none` stays `none`. */
+  name: "light" | "dark" | "none";
+  palette: ThemePalette;
+};
+
+export const LIGHT_THEME: ThemePalette = {
+  background: "transparent",
+  countryFill: "#d7dee5",
+  countryHoverFill: "#bfdbfe",
+  countryStroke: "#ffffff",
+  hoverStroke: "#3b82f6",
+  selectedStroke: "#1d4ed8",
+  contextFill: "#eef2f5",
+  noDataFill: "#e5e7eb",
+  disabledFill: "#cbd5e1",
+  labelFill: "#334155",
+  labelHalo: "rgb(255 255 255 / 70%)",
+  accent: "#2563eb",
+  tooltipBackground: "#0f172a",
+  tooltipColor: "#ffffff",
+};
+
+export const DARK_THEME: ThemePalette = {
+  background: "#0b1220",
+  countryFill: "#334155",
+  countryHoverFill: "#3b82f6",
+  countryStroke: "#0b1220",
+  hoverStroke: "#60a5fa",
+  selectedStroke: "#93c5fd",
+  contextFill: "#1e293b",
+  noDataFill: "#1e293b",
+  disabledFill: "#475569",
+  labelFill: "#e2e8f0",
+  labelHalo: "rgb(11 18 32 / 75%)",
+  accent: "#60a5fa",
+  tooltipBackground: "#1e293b",
+  tooltipColor: "#f8fafc",
+};
+
+/** Map each palette role to the CSS custom property the SVG renderer reads. */
+export const THEME_CSS_VARS: Record<keyof ThemePalette, string> = {
+  background: "--wm-background",
+  countryFill: "--wm-country-fill",
+  countryHoverFill: "--wm-country-hover-fill",
+  countryStroke: "--wm-country-stroke",
+  hoverStroke: "--wm-hover-stroke",
+  selectedStroke: "--wm-selected-stroke",
+  contextFill: "--wm-context-fill",
+  noDataFill: "--wm-nodata-fill",
+  disabledFill: "--wm-disabled-fill",
+  labelFill: "--wm-label-fill",
+  labelHalo: "--wm-label-halo",
+  accent: "--wm-accent",
+  tooltipBackground: "--wm-tooltip-background",
+  tooltipColor: "--wm-tooltip-color",
+};
+
+export function prefersDarkMode(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+export function resolveTheme(
+  theme: ThemeName = "light",
+  overrides?: Partial<ThemePalette>,
+  prefersDark: boolean = prefersDarkMode(),
+): ResolvedTheme {
+  const baseName: "light" | "dark" = theme === "auto"
+    ? prefersDark
+      ? "dark"
+      : "light"
+    : theme === "dark"
+      ? "dark"
+      : "light";
+  const base = baseName === "dark" ? DARK_THEME : LIGHT_THEME;
+  const palette: ThemePalette = overrides ? { ...base, ...overrides } : base;
+  return { name: theme === "none" ? "none" : baseName, palette };
+}
+
+/** Set (or, for `none`, clear) the theme CSS variables on an element. */
+export function applyThemeToElement(element: HTMLElement, theme: ResolvedTheme): void {
+  if (theme.name === "none") {
+    for (const cssVar of Object.values(THEME_CSS_VARS)) element.style.removeProperty(cssVar);
+    return;
+  }
+  for (const key of Object.keys(THEME_CSS_VARS) as (keyof ThemePalette)[]) {
+    element.style.setProperty(THEME_CSS_VARS[key], theme.palette[key]);
+  }
+}

@@ -11,7 +11,8 @@ const projection = byId<HTMLSelectElement>("projection");
 const labels = byId<HTMLInputElement>("labels");
 const multi = byId<HTMLInputElement>("multi");
 const rotate = byId<HTMLInputElement>("rotate");
-const dark = byId<HTMLInputElement>("dark");
+const theme = byId<HTMLSelectElement>("theme");
+const accent = byId<HTMLInputElement>("accent");
 const selection = byId<HTMLOutputElement>("selection");
 
 let seed = 7;
@@ -53,7 +54,11 @@ projection.addEventListener("change", () => map.update({ projection: projection.
 labels.addEventListener("change", () => map.update({ labels: labels.checked ? { minWidth: 28 } : false }));
 multi.addEventListener("change", () => map.update({ interactive: { multiSelect: multi.checked } }));
 rotate.addEventListener("change", () => map.update({ globe: { autoRotate: rotate.checked } }));
-dark.addEventListener("change", () => map.update({ theme: dark.checked ? "dark" : "light" }));
+theme.addEventListener("change", () => map.update({ theme: theme.value as "light" | "dark" | "auto" | "none" }));
+accent.addEventListener("input", () => {
+  const color = accent.value;
+  map.update({ themeColors: { accent: color, hoverStroke: color, selectedStroke: color, countryHoverFill: color } });
+});
 byId("randomize").addEventListener("click", () => {
   values = Object.fromEntries(world.features.map((feature) => [feature.id, Math.round(random() * 100)]));
   map.setData(values);

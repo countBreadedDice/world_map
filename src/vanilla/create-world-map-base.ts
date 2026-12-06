@@ -1,6 +1,7 @@
 import { asDataset, FeatureIndex } from "../core/feature-index.js";
 import { buildRenderModel } from "../core/model.js";
 import { validateScope } from "../core/scope.js";
+import { applyThemeToElement, prefersDarkMode, resolveTheme } from "../core/theme.js";
 import { TooltipController } from "../core/tooltip.js";
 import type {
   CountryFeature,
@@ -18,6 +19,7 @@ import type {
   WorldMapInstance,
   WorldMapOptions,
 } from "../core/types.js";
+import type { ResolvedTheme } from "../core/theme.js";
 import { SvgRenderer } from "../renderers/svg/renderer.js";
 import { PixelRenderer } from "../renderers/pixel/renderer.js";
 import { updateLegend } from "./legend.js";
@@ -51,6 +53,7 @@ export function createWorldMap(target: HTMLElement | string, initialOptions: Wor
   let viewport: Viewport = { scale: 1, x: 0, y: 0 };
   let destroyed = false;
   let rendererGeneration = 0;
+  let themeRef: ResolvedTheme | undefined;
 
   const root = document.createElement("div");
   const stage = document.createElement("div");
@@ -58,6 +61,15 @@ export function createWorldMap(target: HTMLElement | string, initialOptions: Wor
   root.append(stage);
   host.append(root);
   const tooltip = new TooltipController(root);
+
+  const handleThemeMedia = () => {
+    if (destroyed || options.theme !== "auto" || !themeRef) return;
+    if (prefersDarkMode() === (themeRef.name === "dark")) return;
+    render();
+  };
+  if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", handleThemeMedia);
+  }
 
   const regionFor = (feature: CountryFeature): RenderRegion | undefined =>
     model?.regions.find((region) => region.feature.id === feature.id);
@@ -87,8 +99,12 @@ export function createWorldMap(target: HTMLElement | string, initialOptions: Wor
   const render = () => {
     if (destroyed) return;
     validateScope(options.scope ?? { type: "world" }, index);
-    model = buildRenderModel({ options, index, selectedIds: selected, hoveredId, focusedId, viewport });
-    root.className = `wm-root wm-theme-${options.theme ?? "light"}${options.className ? ` ${options.className}` : ""}`;
+    const theme = resolveTheme(options.theme, options.themeColors);
+    themeRef = theme;
+    model = buildRenderModel({ options, index, selectedIds: selected, hoveredId, focusedId, viewport, theme });
+    const themeClass = theme.name === "none" ? "" : ` wm-theme-${theme.name}`;
+    root.className = `wm-root${themeClass}${options.className ? ` ${options.className}` : ""}`;
+    applyThemeToElement(root, theme);
     root.dataset.mode = options.mode ?? "svg";
     tooltip.configure(options.tooltip);
     updateLegend(root, options, index);
@@ -258,6 +274,9 @@ export function createWorldMap(target: HTMLElement | string, initialOptions: Wor
       destroyed = true;
       rendererGeneration += 1;
       root.removeEventListener("keydown", handleKeydown);
+      if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+        window.matchMedia("(prefers-color-scheme: dark)").removeEventListener?.("change", handleThemeMedia);
+      }
       resizeObserver?.disconnect();
       renderer?.destroy();
       tooltip.destroy();

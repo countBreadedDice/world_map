@@ -36,7 +36,17 @@
         <label class="check"><input id="labels" type="checkbox" /> Labels</label>
         <label class="check"><input id="multi" type="checkbox" /> Multi-select</label>
         <label class="check"><input id="rotate" type="checkbox" /> Globe auto-rotate</label>
-        <label class="check"><input id="dark" type="checkbox" /> Dark theme</label>
+        <label>Theme
+          <select id="theme">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="auto">Auto (system)</option>
+            <option value="none">None (CSS)</option>
+          </select>
+        </label>
+        <label>Accent
+          <input id="accent" type="color" value="#2563eb" />
+        </label>
         <button id="randomize" type="button">Randomize values</button>
         <output id="selection">Selected: none</output>
         <p class="hint">Hover for values, click to select, scroll to zoom, drag to pan/rotate.</p>

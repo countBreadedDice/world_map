@@ -1,3 +1,4 @@
+import type { ThemeName, ThemePalette, ResolvedTheme } from "./theme.js";
 import type { CountryFeature, MapDataset } from "../data/types.js";
 
 export type MapMode = "svg" | "pixel" | "globe";
@@ -165,7 +166,9 @@ export interface WorldMapOptions {
   data?: RegionData;
   fit?: "scope" | "world";
   context?: "none" | "world";
-  theme?: "light" | "dark" | "none";
+  theme?: ThemeName;
+  /** Override individual palette roles. Applies to every renderer (SVG, pixel, globe). */
+  themeColors?: Partial<ThemePalette>;
   className?: string;
   ariaLabel?: string;
   colorScale?: ColorScale;
@@ -226,6 +229,7 @@ export interface RenderModel {
   fitFeatures: CountryFeature[];
   projection: ProjectionName;
   viewport: Viewport;
+  theme: ResolvedTheme;
   labels: false | LabelOptions;
   interactive: Required<InteractionOptions>;
   pixel: Required<PixelOptions>;

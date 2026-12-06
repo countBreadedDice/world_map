@@ -9,6 +9,8 @@
   --wm-nodata-fill: #e5e7eb;
   --wm-disabled-fill: #cbd5e1;
   --wm-label-fill: #334155;
+  --wm-label-halo: rgb(255 255 255 / 70%);
+  --wm-accent: #2563eb;
   --wm-tooltip-background: #0f172a;
   --wm-tooltip-color: #ffffff;
   position: relative;
@@ -24,13 +26,20 @@
 }
 
 .wm-theme-dark {
+  --wm-background: #0b1220;
   --wm-country-fill: #334155;
-  --wm-country-hover-fill: #475569;
-  --wm-country-stroke: #0f172a;
+  --wm-country-hover-fill: #3b82f6;
+  --wm-country-stroke: #0b1220;
+  --wm-hover-stroke: #60a5fa;
+  --wm-selected-stroke: #93c5fd;
   --wm-context-fill: #1e293b;
   --wm-nodata-fill: #1e293b;
   --wm-disabled-fill: #475569;
   --wm-label-fill: #e2e8f0;
+  --wm-label-halo: rgb(11 18 32 / 75%);
+  --wm-accent: #60a5fa;
+  --wm-tooltip-background: #1e293b;
+  --wm-tooltip-color: #f8fafc;
   color: #e2e8f0;
 }
 
@@ -66,13 +75,13 @@
 }
 
 .wm-country:focus-visible {
-  filter: drop-shadow(0 0 2px #2563eb);
+  filter: drop-shadow(0 0 2px var(--wm-accent));
 }
 
 .wm-label {
   pointer-events: none;
   paint-order: stroke;
-  stroke: rgb(255 255 255 / 65%);
+  stroke: var(--wm-label-halo);
   stroke-width: 2px;
   stroke-linejoin: round;
 }
@@ -109,6 +118,7 @@
   flex: 0 0 auto;
   padding: 8px 12px;
   font-size: 12px;
+  color: var(--wm-label-fill);
 }
 
 .wm-legend-title {

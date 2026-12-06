@@ -1,4 +1,5 @@
 import { geoPath, type GeoProjection } from "d3-geo";
+import { LIGHT_THEME, type ThemePalette } from "../../core/theme.js";
 import type {
   MapRenderer,
   RendererCallbacks,
@@ -106,20 +107,20 @@ function createColorSnapper(model: RenderModel): (color: string) => string {
   };
 }
 
-function regionFill(region: RenderRegion): string {
+function regionFill(region: RenderRegion, palette: ThemePalette): string {
   if (region.style.fill !== undefined) return region.style.fill;
-  if (region.disabled) return "#cbd5e1";
-  if (!region.interactive) return "#eef2f5";
-  if (region.state === "noData") return "#e5e7eb";
-  if (region.hovered) return "#bfdbfe";
-  return "#d7dee5";
+  if (region.disabled) return palette.disabledFill;
+  if (!region.interactive) return palette.contextFill;
+  if (region.state === "noData") return palette.noDataFill;
+  if (region.hovered) return palette.countryHoverFill;
+  return palette.countryFill;
 }
 
-function regionStroke(region: RenderRegion): string {
+function regionStroke(region: RenderRegion, palette: ThemePalette): string {
   if (region.style.stroke !== undefined) return region.style.stroke;
-  if (region.selected) return "#1d4ed8";
-  if (region.hovered || region.focused) return "#3b82f6";
-  return "#ffffff";
+  if (region.selected) return palette.selectedStroke;
+  if (region.hovered || region.focused) return palette.hoverStroke;
+  return palette.countryStroke;
 }
 
 function regionStrokeWidth(region: RenderRegion): number {
@@ -149,6 +150,7 @@ export class PixelRenderer implements MapRenderer {
   private pixelSize = 4;
   private internalPixelWidth = 4;
   private internalPixelHeight = 4;
+  private palette: ThemePalette = LIGHT_THEME;
 
   constructor(private readonly container: HTMLElement, private readonly callbacks: RendererCallbacks) {
     this.canvas = document.createElement("canvas");
@@ -200,6 +202,7 @@ export class PixelRenderer implements MapRenderer {
     for (const region of this.activeRegions) this.regions.set(region.key, region);
     this.hitFeatures = this.activeRegions.map((region) => region.feature);
     this.canvas.tabIndex = model.interactive.keyboard && this.activeRegions.length > 0 ? 0 : -1;
+    this.palette = model.theme.palette;
 
     const focused = this.activeRegions.find((region) => region.focused);
     if (focused) this.focusedKey = focused.key;
@@ -225,8 +228,11 @@ export class PixelRenderer implements MapRenderer {
     context.filter = "none";
     context.imageSmoothingEnabled = false;
     context.clearRect(0, 0, width, height);
-    if (model.pixel.background !== "transparent") {
-      context.fillStyle = snapColor(model.pixel.background);
+    const pixelBackground = model.pixel.background === "transparent"
+      ? model.theme.palette.background
+      : model.pixel.background;
+    if (pixelBackground !== "transparent") {
+      context.fillStyle = snapColor(pixelBackground);
       context.fillRect(0, 0, width, height);
     }
 
@@ -242,8 +248,8 @@ export class PixelRenderer implements MapRenderer {
     context.lineCap = "round";
 
     const drawRegion = (region: RenderRegion) => {
-      const fill = regionFill(region);
-      const stroke = regionStroke(region);
+      const fill = regionFill(region, this.palette);
+      const stroke = regionStroke(region, this.palette);
       const strokeWidth = regionStrokeWidth(region);
       context.globalAlpha = regionOpacity(region);
       context.filter = region.style.filter ?? "none";
@@ -284,7 +290,7 @@ export class PixelRenderer implements MapRenderer {
     const minWidth = (Number.isFinite(requestedMinWidth) ? Math.max(0, requestedMinWidth) : 18) / this.pixelSize;
     context.globalAlpha = 1;
     context.filter = "none";
-    context.fillStyle = snapColor(labels.fill ?? "#334155");
+    context.fillStyle = snapColor(labels.fill ?? this.palette.labelFill);
     context.font = `${fontSize}px system-ui, sans-serif`;
     context.textAlign = "center";
     context.textBaseline = "middle";

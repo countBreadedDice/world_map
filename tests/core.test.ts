@@ -4,12 +4,13 @@ import { defineArea } from "../src/data/types.js";
 import { FeatureIndex } from "../src/core/feature-index.js";
 import { resolveScope } from "../src/core/scope.js";
 import { buildRenderModel } from "../src/core/model.js";
+import { resolveTheme } from "../src/core/theme.js";
 import { interpolateColor } from "../src/core/colors.js";
 
 const index = new FeatureIndex(world);
 
 const model = (options: Parameters<typeof buildRenderModel>[0]["options"] = {}) =>
-  buildRenderModel({ options, index, selectedIds: new Set(), viewport: { scale: 1, x: 0, y: 0 } });
+  buildRenderModel({ options, index, selectedIds: new Set(), viewport: { scale: 1, x: 0, y: 0 }, theme: resolveTheme() });
 
 describe("feature index and scopes", () => {
   it("resolves stable IDs and ISO aliases case-insensitively", () => {
@@ -75,6 +76,7 @@ describe("values and styles", () => {
       index,
       selectedIds: new Set(["FR"]),
       viewport: { scale: 1, x: 0, y: 0 },
+      theme: resolveTheme(),
     });
     expect(result.regions[0]?.style.fill).toBe("purple");
     expect(result.regions[0]?.style.opacity).toBe(0.8);
@@ -91,6 +93,7 @@ describe("values and styles", () => {
       index: partial,
       selectedIds: new Set(),
       viewport: { scale: 1, x: 0, y: 0 },
+      theme: resolveTheme(),
     });
     expect(result.regions).toHaveLength(1);
     expect(result.regions[0]?.state).not.toBe("noData");

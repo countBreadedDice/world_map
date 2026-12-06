@@ -2,7 +2,9 @@ import { geoPath } from "d3-geo";
 import { world } from "../../data/world.js";
 import { FeatureIndex, asDataset } from "../../core/feature-index.js";
 import { buildRenderModel } from "../../core/model.js";
+import { resolveTheme, THEME_CSS_VARS } from "../../core/theme.js";
 import type { RenderRegion, WorldMapOptions } from "../../core/types.js";
+import type { ThemePalette } from "../../core/theme.js";
 import { createProjection } from "../../geometry/projection.js";
 
 export interface StaticSvgOptions extends WorldMapOptions {
@@ -17,20 +19,20 @@ const escapeXml = (value: string) =>
 
 const standaloneStyles = `
 .wm-country{vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
-.wm-label{font-family:system-ui,sans-serif;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:2px;stroke-opacity:.7}
+.wm-label{font-family:system-ui,sans-serif;pointer-events:none;paint-order:stroke;stroke:var(--wm-label-halo);stroke-width:2px;stroke-opacity:.7}
 `;
 
-function attributes(region: RenderRegion) {
+function attributes(region: RenderRegion, palette: ThemePalette) {
   const fill = region.style.fill ?? (region.disabled
-    ? "#cbd5e1"
+    ? palette.disabledFill
     : !region.interactive
-      ? "#eef2f5"
+      ? palette.contextFill
       : region.state === "noData"
-        ? "#e5e7eb"
+        ? palette.noDataFill
         : region.hovered
-          ? "#bfdbfe"
-          : "#d7dee5");
-  const stroke = region.style.stroke ?? (region.selected ? "#2563eb" : "#ffffff");
+          ? palette.countryHoverFill
+          : palette.countryFill);
+  const stroke = region.style.stroke ?? (region.selected ? palette.selectedStroke : palette.countryStroke);
   const strokeWidth = region.style.strokeWidth ?? (region.selected ? 1.6 : 0.6);
   return [
     `class="wm-country${region.className ? ` ${escapeXml(region.className)}` : ""}"`,
@@ -43,21 +45,29 @@ function attributes(region: RenderRegion) {
   ].filter(Boolean).join(" ");
 }
 
+function paletteToCssVars(palette: ThemePalette): string {
+  return Object.entries(THEME_CSS_VARS)
+    .map(([role, cssVar]) => `${cssVar}:${palette[role as keyof ThemePalette]}`)
+    .join(";");
+}
+
 /** Render a dependency-free SVG string for static files, email-safe build pipelines, or SSR. */
 export function renderWorldMapToSvg(options: StaticSvgOptions = {}): string {
   const width = options.width ?? 960;
   const height = options.height ?? 500;
   const index = new FeatureIndex(asDataset(options.features) ?? world);
+  const theme = resolveTheme(options.theme, options.themeColors);
   const model = buildRenderModel({
     options: { ...options, mode: "svg" },
     index,
     selectedIds: new Set(options.selectedIds ?? options.defaultSelectedIds ?? []),
     viewport: { scale: 1, x: 0, y: 0 },
+    theme,
   });
   const projection = createProjection(model.projection, model.fitFeatures, width, height);
   const path = geoPath(projection);
   const draw = (region: RenderRegion) =>
-    `<path ${attributes(region)} d="${path(region.feature) ?? ""}"><title>${escapeXml(region.feature.properties.name)}${region.value === null ? "" : `: ${escapeXml(String(region.value))}`}</title></path>`;
+    `<path ${attributes(region, theme.palette)} d="${path(region.feature) ?? ""}"><title>${escapeXml(region.feature.properties.name)}${region.value === null ? "" : `: ${escapeXml(String(region.value))}`}</title></path>`;
   const labelSettings = model.labels === false ? undefined : model.labels;
   const labels = labelSettings
     ? model.regions.flatMap((region) => {
@@ -66,9 +76,11 @@ export function renderWorldMapToSvg(options: StaticSvgOptions = {}): string {
         if (bounds[1][0] - bounds[0][0] < (labelSettings.minWidth ?? 18)) return [];
         const [x, y] = path.centroid(region.feature);
         if (!Number.isFinite(x) || !Number.isFinite(y)) return [];
-        return [`<text class="wm-label" x="${x}" y="${y}" text-anchor="middle" fill="${labelSettings.fill ?? "#334155"}" font-size="${labelSettings.fontSize ?? 10}">${escapeXml(region.label)}</text>`];
+        return [`<text class="wm-label" x="${x}" y="${y}" text-anchor="middle" fill="${labelSettings.fill ?? theme.palette.labelFill}" font-size="${labelSettings.fontSize ?? 10}">${escapeXml(region.label)}</text>`];
       })
     : [];
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(model.ariaLabel)}">${options.includeStyles === false ? "" : `<style>${standaloneStyles}</style>`}<g>${model.contextRegions.map(draw).join("")}${model.regions.map(draw).join("")}${labels.join("")}</g></svg>`;
+  const themeStyle = `style="${paletteToCssVars(theme.palette)}"`;
+  const themeClass = theme.name === "none" ? "" : ` wm-theme-${theme.name}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="wm-svg${themeClass}" ${themeStyle} viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(model.ariaLabel)}">${options.includeStyles === false ? "" : `<style>${standaloneStyles}</style>`}<g>${model.contextRegions.map(draw).join("")}${model.regions.map(draw).join("")}${labels.join("")}</g></svg>`;
 }

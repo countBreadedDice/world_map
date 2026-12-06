@@ -15,6 +15,7 @@ import type {
   StyleSetting,
   WorldMapOptions,
 } from "./types.js";
+import type { ResolvedTheme } from "./theme.js";
 
 export function normalizeData(data: RegionData | undefined, index: FeatureIndex) {
   const result = new Map<string, ResolvedRegionDatum>();
@@ -62,9 +63,10 @@ export interface BuildModelInput {
   hoveredId?: string;
   focusedId?: string;
   viewport: { scale: number; x: number; y: number };
+  theme: ResolvedTheme;
 }
 
-export function buildRenderModel({ options, index, selectedIds, hoveredId, focusedId, viewport }: BuildModelInput): RenderModel {
+export function buildRenderModel({ options, index, selectedIds, hoveredId, focusedId, viewport, theme }: BuildModelInput): RenderModel {
   const scope = options.scope ?? { type: "world" };
   const scopedFeatures = resolveScope(scope, index);
   const scopedKeys = new Set(scopedFeatures.map((feature) => feature.id));
@@ -136,6 +138,7 @@ export function buildRenderModel({ options, index, selectedIds, hoveredId, focus
     fitFeatures: options.fit === "world" ? index.features : scopedFeatures,
     projection: options.projection ?? "naturalEarth1",
     viewport,
+    theme,
     labels,
     interactive: {
       hover: options.interactive?.hover ?? true,
