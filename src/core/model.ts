@@ -1,5 +1,5 @@
 import type { CountryFeature } from "../data/types.js";
-import { createColorResolver } from "./colors.js";
+import { applyPrimaryToScale, createColorResolver } from "./colors.js";
 import { FeatureIndex } from "./feature-index.js";
 import { resolveScope } from "./scope.js";
 import type {
@@ -71,7 +71,10 @@ export function buildRenderModel({ options, index, selectedIds, hoveredId, focus
   const scopedFeatures = resolveScope(scope, index);
   const scopedKeys = new Set(scopedFeatures.map((feature) => feature.id));
   const { result: data, rawValues } = normalizeData(options.data, index);
-  const colorResolver = createColorResolver(options.colorScale, rawValues);
+  const effectiveColorScale = options.themeColors?.primary
+    ? applyPrimaryToScale(options.colorScale, options.themeColors.primary)
+    : options.colorScale;
+  const colorResolver = createColorResolver(effectiveColorScale, rawValues);
   const labels: false | LabelOptions = options.labels
     ? typeof options.labels === "object"
       ? options.labels

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { WorldMap } from "@world-map/core/react";
-import type { MapMode, ThemeName } from "@world-map/core";
+import type { MapMode, ThemeName, ThemePalette } from "@world-map/core";
 
 const data = {
   US: { value: 72, tooltip: "United States: 72" },
@@ -21,14 +21,16 @@ export default function Page() {
   const [selected, setSelected] = useState<string[]>([]);
   const [theme, setTheme] = useState<ThemeName>("light");
   const [accent, setAccent] = useState("#2563eb");
+  const [primary, setPrimary] = useState<string | null>(null);
 
-  const themeColors = {
+  const themeColors: Partial<ThemePalette> = {
     accent,
     hoverStroke: accent,
     selectedStroke: accent,
     countryHoverFill: accent,
     selectedFill: accent,
   };
+  if (primary) themeColors.primary = primary;
 
   return (
     <main data-theme={theme}>
@@ -54,6 +56,10 @@ export default function Page() {
           <label>
             Accent
             <input type="color" value={accent} onChange={(event) => setAccent(event.target.value)} />
+          </label>
+          <label>
+            Map color
+            <input type="color" value={primary ?? "#d7dee5"} onChange={(event) => setPrimary(event.target.value)} />
           </label>
         </div>
         <p>Selected: {selected.length ? selected.join(", ") : "none"}</p>

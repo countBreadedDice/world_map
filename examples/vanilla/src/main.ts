@@ -13,6 +13,7 @@ const multi = byId<HTMLInputElement>("multi");
 const rotate = byId<HTMLInputElement>("rotate");
 const theme = byId<HTMLSelectElement>("theme");
 const accent = byId<HTMLInputElement>("accent");
+const primary = byId<HTMLInputElement>("primary");
 const selection = byId<HTMLOutputElement>("selection");
 
 let seed = 7;
@@ -55,9 +56,26 @@ labels.addEventListener("change", () => map.update({ labels: labels.checked ? { 
 multi.addEventListener("change", () => map.update({ interactive: { multiSelect: multi.checked } }));
 rotate.addEventListener("change", () => map.update({ globe: { autoRotate: rotate.checked } }));
 theme.addEventListener("change", () => map.update({ theme: theme.value as "light" | "dark" | "auto" | "none" }));
+let currentAccent = accent.value;
+let currentPrimary: string | null = null;
+function applyThemeColors() {
+  const colors: Record<string, string> = {
+    accent: currentAccent,
+    hoverStroke: currentAccent,
+    selectedStroke: currentAccent,
+    countryHoverFill: currentAccent,
+    selectedFill: currentAccent,
+  };
+  if (currentPrimary) colors.primary = currentPrimary;
+  map.update({ themeColors: colors });
+}
 accent.addEventListener("input", () => {
-  const color = accent.value;
-  map.update({ themeColors: { accent: color, hoverStroke: color, selectedStroke: color, countryHoverFill: color, selectedFill: color } });
+  currentAccent = accent.value;
+  applyThemeColors();
+});
+primary.addEventListener("input", () => {
+  currentPrimary = primary.value;
+  applyThemeColors();
 });
 byId("randomize").addEventListener("click", () => {
   values = Object.fromEntries(world.features.map((feature) => [feature.id, Math.round(random() * 100)]));

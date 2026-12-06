@@ -223,6 +223,7 @@ The map ships with a unified color palette shared by **all three renderers** (SV
 createWorldMap("#map", {
   theme: "auto", // "light" | "dark" | "auto" (follows prefers-color-scheme) | "none"
   themeColors: {
+    primary: "#3b82f6",     // one color themes the whole map (see below)
     countryFill: "#e2e8f0",
     countryHoverFill: "#bfdbfe",
     countryStroke: "white",
@@ -244,6 +245,18 @@ createWorldMap("#map", {
 ```
 
 `theme: "dark"` applies a cohesive dark palette everywhere. `theme: "auto"` follows the OS `prefers-color-scheme` and live-updates when it changes. `theme: "none"` skips the built-in palettes entirely, letting your own CSS (via `className`) fully control the look — in that mode only the canvas/globe renderers fall back to the light palette.
+
+### One color themes the whole map
+
+Set a single `primary` color and the palette — country fill, hover, context, no-data, disabled, and selection — is derived from that one hue (lighter tints for context/no-data, a darker tint for the selected country). On top of that, if a `colorScale` is present, its gradient is re-tinted around `primary` too, so the choropleth matches the map. Any role you set explicitly still wins over the derived value.
+
+```ts
+createWorldMap("#map", {
+  themeColors: { primary: "#0ea5e9" }, // entire map + choropleth recolored around this hue
+});
+```
+
+This is what the "Map color" picker does in the playgrounds — pick one color and the SVG, pixel, and globe renderers all restyle cohesively.
 
 You can still override individual CSS variables directly (the SVG renderer reads them, and the orchestrator also injects the resolved palette as inline variables):
 

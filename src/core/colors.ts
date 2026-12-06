@@ -78,3 +78,24 @@ export function resolveColor(
 ) {
   return datum?.color ?? resolver(datum?.value ?? null, feature);
 }
+
+/**
+ * Re-theme a color scale around a single `primary` hue so the choropleth matches
+ * the map's palette. Ordinal scales and custom functions are left untouched
+ * (they are not single-hue gradients). Returns the scale unchanged when no
+ * primary is supplied.
+ */
+export function applyPrimaryToScale(scale: ColorScale | undefined, primary: string | undefined): ColorScale | undefined {
+  if (!scale || !primary || typeof scale === "function" || scale.type === "ordinal") return scale;
+  const light = interpolateColor(primary, "#ffffff", 0.62);
+  const dark = interpolateColor(primary, "#000000", 0.1);
+  if (scale.type === "linear") {
+    return { ...scale, range: [light, dark] };
+  }
+  const count = scale.range.length;
+  const range = Array.from(
+    { length: count },
+    (_, index) => (count <= 1 ? primary : interpolateColor(light, dark, index / (count - 1))),
+  );
+  return { ...scale, range };
+}

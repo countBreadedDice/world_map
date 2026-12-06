@@ -7,9 +7,14 @@
  * paths derive from the same {@link ThemePalette}, so every renderer matches.
  */
 
+import { interpolateColor } from "./colors.js";
+
 export type ThemeName = "light" | "dark" | "auto" | "none";
 
 export interface ThemePalette {
+  /** The single "map color". Setting this derives a cohesive palette (fills,
+   * hover, context, no-data, selection) from one hue. Defaults to `countryFill`. */
+  primary: string;
   /** Map background. `transparent` lets the surrounding page show through. */
   background: string;
   /** Fill for interactive (primary scope) countries. */
@@ -51,6 +56,7 @@ export type ResolvedTheme = {
 };
 
 export const LIGHT_THEME: ThemePalette = {
+  primary: "#d7dee5",
   background: "transparent",
   countryFill: "#d7dee5",
   countryHoverFill: "#bfdbfe",
@@ -70,6 +76,7 @@ export const LIGHT_THEME: ThemePalette = {
 };
 
 export const DARK_THEME: ThemePalette = {
+  primary: "#334155",
   background: "#0b1220",
   countryFill: "#334155",
   countryHoverFill: "#3b82f6",
@@ -90,6 +97,7 @@ export const DARK_THEME: ThemePalette = {
 
 /** Map each palette role to the CSS custom property the SVG renderer reads. */
 export const THEME_CSS_VARS: Record<keyof ThemePalette, string> = {
+  primary: "--wm-primary",
   background: "--wm-background",
   countryFill: "--wm-country-fill",
   countryHoverFill: "--wm-country-hover-fill",
@@ -126,8 +134,33 @@ export function resolveTheme(
       ? "dark"
       : "light";
   const base = baseName === "dark" ? DARK_THEME : LIGHT_THEME;
-  const palette: ThemePalette = overrides ? { ...base, ...overrides } : base;
+  let palette: ThemePalette = overrides ? { ...base, ...overrides } : base;
+  if (overrides?.primary) palette = deriveFromPrimary(palette, overrides);
   return { name: theme === "none" ? "none" : baseName, palette };
+}
+
+function lighten(color: string, amount: number): string {
+  return interpolateColor(color, "#ffffff", amount);
+}
+
+function darken(color: string, amount: number): string {
+  return interpolateColor(color, "#000000", amount);
+}
+
+/**
+ * Derive a cohesive palette from a single `primary` color. Roles the caller
+ * explicitly set in `overrides` are left untouched so they always win.
+ */
+function deriveFromPrimary(palette: ThemePalette, overrides: Partial<ThemePalette>): ThemePalette {
+  const primary = overrides.primary as string;
+  const result: ThemePalette = { ...palette };
+  if (overrides.countryFill === undefined) result.countryFill = primary;
+  if (overrides.countryHoverFill === undefined) result.countryHoverFill = lighten(primary, 0.3);
+  if (overrides.contextFill === undefined) result.contextFill = lighten(primary, 0.62);
+  if (overrides.noDataFill === undefined) result.noDataFill = lighten(primary, 0.48);
+  if (overrides.disabledFill === undefined) result.disabledFill = interpolateColor(primary, "#9ca3af", 0.55);
+  if (overrides.selectedFill === undefined) result.selectedFill = darken(primary, 0.28);
+  return result;
 }
 
 /** Set (or, for `none`, clear) the theme CSS variables on an element. */
