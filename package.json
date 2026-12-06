@@ -1,0 +1,129 @@
+{
+  "name": "@world-map/core",
+  "version": "0.1.0",
+  "description": "Customizable interactive world maps with SVG, pixel, and 3D globe renderers.",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js"
+    },
+    "./react/lite": {
+      "types": "./dist/react/lite.d.ts",
+      "import": "./dist/react/lite.js"
+    },
+    "./vanilla": {
+      "types": "./dist/vanilla/index.d.ts",
+      "import": "./dist/vanilla/index.js"
+    },
+    "./svg": {
+      "types": "./dist/renderers/svg/index.d.ts",
+      "import": "./dist/renderers/svg/index.js"
+    },
+    "./pixel": {
+      "types": "./dist/renderers/pixel/index.d.ts",
+      "import": "./dist/renderers/pixel/index.js"
+    },
+    "./globe": {
+      "types": "./dist/renderers/globe/index.d.ts",
+      "import": "./dist/renderers/globe/index.js"
+    },
+    "./data/world": {
+      "types": "./dist/data/world.d.ts",
+      "import": "./dist/data/world.js"
+    },
+    "./data/continents/*": {
+      "types": "./dist/data/continents/*.d.ts",
+      "import": "./dist/data/continents/*.js"
+    },
+    "./data/areas/*": {
+      "types": "./dist/data/areas/*.d.ts",
+      "import": "./dist/data/areas/*.js"
+    },
+    "./data/countries/*": {
+      "types": "./dist/data/countries/*.d.ts",
+      "import": "./dist/data/countries/*.js"
+    },
+    "./styles.css": "./dist/styles/base.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "scripts": {
+    "data:build": "tsx scripts/build-map-data.ts",
+    "data:validate": "tsx scripts/validate-map-data.ts",
+    "build": "npm run data:build && tsup && npm run copy:styles && npm run verify:package",
+    "copy:styles": "node scripts/copy-styles.mjs",
+    "verify:package": "node scripts/verify-package.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "dev": "vite examples/vanilla --host",
+    "demo:build": "vite build examples/vanilla",
+    "check": "npm run data:validate && npm run typecheck && npm run test && npm run build"
+  },
+  "keywords": [
+    "world-map",
+    "svg",
+    "canvas",
+    "threejs",
+    "choropleth",
+    "react",
+    "typescript"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "d3-geo": "^3.1.1",
+    "topojson-client": "^3.1.0"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18",
+    "three": ">=0.160"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "three": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/d3-geo": "^3.1.0",
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.0.2",
+    "@types/react-dom": "^19.0.2",
+    "@types/three": "^0.171.0",
+    "@types/topojson-client": "^3.1.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^25.0.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "three": "^0.171.0",
+    "tsx": "^4.19.2",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8",
+    "world-atlas": "^2.0.2",
+    "world-countries": "^5.0.0"
+  }
+}

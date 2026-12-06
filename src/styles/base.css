@@ -1,0 +1,155 @@
+.wm-root {
+  --wm-background: transparent;
+  --wm-country-fill: #d7dee5;
+  --wm-country-hover-fill: #bfdbfe;
+  --wm-country-stroke: #ffffff;
+  --wm-hover-stroke: #3b82f6;
+  --wm-selected-stroke: #1d4ed8;
+  --wm-context-fill: #eef2f5;
+  --wm-nodata-fill: #e5e7eb;
+  --wm-disabled-fill: #cbd5e1;
+  --wm-label-fill: #334155;
+  --wm-tooltip-background: #0f172a;
+  --wm-tooltip-color: #ffffff;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  overflow: hidden;
+  background: var(--wm-background);
+  color: #0f172a;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.wm-theme-dark {
+  --wm-country-fill: #334155;
+  --wm-country-hover-fill: #475569;
+  --wm-country-stroke: #0f172a;
+  --wm-context-fill: #1e293b;
+  --wm-nodata-fill: #1e293b;
+  --wm-disabled-fill: #475569;
+  --wm-label-fill: #e2e8f0;
+  color: #e2e8f0;
+}
+
+.wm-stage {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.wm-svg,
+.wm-canvas,
+.wm-globe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+}
+
+.wm-canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.wm-country {
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  outline: none;
+  transition: fill 120ms ease, opacity 120ms ease, stroke 120ms ease;
+}
+
+.wm-country:focus-visible {
+  filter: drop-shadow(0 0 2px #2563eb);
+}
+
+.wm-label {
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: rgb(255 255 255 / 65%);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+
+.wm-tooltip {
+  position: absolute;
+  z-index: 10;
+  max-width: 260px;
+  padding: 6px 9px;
+  border-radius: 5px;
+  background: var(--wm-tooltip-background);
+  color: var(--wm-tooltip-color);
+  font-size: 12px;
+  line-height: 1.35;
+  pointer-events: none;
+  box-shadow: 0 3px 14px rgb(0 0 0 / 20%);
+}
+
+.wm-tooltip[hidden] {
+  display: none;
+}
+
+.wm-loading {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  font-size: 14px;
+  opacity: 0.7;
+}
+
+.wm-legend {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.wm-legend-title {
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+.wm-legend-gradient {
+  width: min(280px, 100%);
+  height: 9px;
+  border-radius: 3px;
+}
+
+.wm-legend-labels {
+  display: flex;
+  justify-content: space-between;
+  width: min(280px, 100%);
+  margin-top: 3px;
+}
+
+.wm-legend-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+}
+
+.wm-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.wm-legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  border: 1px solid rgb(0 0 0 / 10%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wm-country {
+    transition: none;
+  }
+}

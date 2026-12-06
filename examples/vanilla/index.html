@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>World Map Playground</title>
+  </head>
+  <body>
+    <main class="app">
+      <aside class="controls">
+        <h1>World Map</h1>
+        <p>SVG, pixel, and globe renderers sharing one configuration.</p>
+        <label>Renderer
+          <select id="mode">
+            <option value="svg">SVG 2D</option>
+            <option value="pixel">Pixel canvas</option>
+            <option value="globe">3D globe</option>
+          </select>
+        </label>
+        <label>Scope
+          <select id="scope">
+            <option value="world">Whole world</option>
+            <option value="europe">Europe</option>
+            <option value="africa">Africa</option>
+            <option value="western-europe">Western Europe</option>
+            <option value="custom">France, Germany, Poland</option>
+          </select>
+        </label>
+        <label>Projection
+          <select id="projection">
+            <option value="naturalEarth1">Natural Earth</option>
+            <option value="mercator">Mercator</option>
+            <option value="equirectangular">Equirectangular</option>
+          </select>
+        </label>
+        <label class="check"><input id="labels" type="checkbox" /> Labels</label>
+        <label class="check"><input id="multi" type="checkbox" /> Multi-select</label>
+        <label class="check"><input id="rotate" type="checkbox" /> Globe auto-rotate</label>
+        <label class="check"><input id="dark" type="checkbox" /> Dark theme</label>
+        <button id="randomize" type="button">Randomize values</button>
+        <output id="selection">Selected: none</output>
+        <p class="hint">Hover for values, click to select, scroll to zoom, drag to pan/rotate.</p>
+      </aside>
+      <section id="map" aria-label="World map demo"></section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
