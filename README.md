@@ -233,6 +233,7 @@ createWorldMap("#map", {
     disabledFill: "#cbd5e1",
     labelFill: "#334155",
     labelHalo: "rgb(255 255 255 / 70%)",
+    border: "rgb(15 23 42 / 12%)", // container border/divider (adapts to theme)
     accent: "#2563eb",        // focus ring, selection highlight, legend emphasis
     background: "transparent", // map background (transparent lets the page show through)
     tooltipBackground: "#0f172a",

@@ -4,7 +4,22 @@ main { height: 100vh; display: flex; flex-direction: column; }
 header { padding: 16px 24px; background: white; border-bottom: 1px solid #e2e8f0; }
 h1 { margin: 0 0 10px; font-size: 24px; }
 p { margin: 8px 0 0; font-size: 13px; }
-.toolbar { display: flex; gap: 8px; }
+.toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.toolbar label { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; }
+.toolbar select, .toolbar input[type="color"] { font: inherit; }
 button { padding: 7px 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: white; cursor: pointer; }
 button[aria-pressed="true"] { background: #2563eb; color: white; border-color: #2563eb; }
-.map { flex: 1; min-height: 0; }
+.map { flex: 1; min-height: 0; padding: 16px; }
+
+/* Dark page chrome when the map theme is dark or auto (system) */
+[data-theme="dark"] { background: #0b1220; color: #e2e8f0; }
+[data-theme="dark"] header { background: #0f172a; border-color: #1e293b; }
+[data-theme="dark"] button { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+[data-theme="dark"] button[aria-pressed="true"] { background: #60a5fa; color: #0b1220; border-color: #60a5fa; }
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="auto"] { background: #0b1220; color: #e2e8f0; }
+  [data-theme="auto"] header { background: #0f172a; border-color: #1e293b; }
+  [data-theme="auto"] button { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+  [data-theme="auto"] button[aria-pressed="true"] { background: #60a5fa; color: #0b1220; border-color: #60a5fa; }
+}

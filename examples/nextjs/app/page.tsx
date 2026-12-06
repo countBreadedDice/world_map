@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { WorldMap } from "@world-map/core/react";
-import type { MapMode } from "@world-map/core";
+import type { MapMode, ThemeName } from "@world-map/core";
 
 const data = {
   US: { value: 72, tooltip: "United States: 72" },
@@ -19,9 +19,18 @@ const data = {
 export default function Page() {
   const [mode, setMode] = useState<MapMode>("svg");
   const [selected, setSelected] = useState<string[]>([]);
+  const [theme, setTheme] = useState<ThemeName>("light");
+  const [accent, setAccent] = useState("#2563eb");
+
+  const themeColors = {
+    accent,
+    hoverStroke: accent,
+    selectedStroke: accent,
+    countryHoverFill: accent,
+  };
 
   return (
-    <main>
+    <main data-theme={theme}>
       <header>
         <h1>World Map in Next.js</h1>
         <div className="toolbar">
@@ -31,11 +40,28 @@ export default function Page() {
             </button>
           ))}
         </div>
+        <div className="toolbar">
+          <label>
+            Theme
+            <select value={theme} onChange={(event) => setTheme(event.target.value as ThemeName)}>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="auto">Auto</option>
+              <option value="none">None</option>
+            </select>
+          </label>
+          <label>
+            Accent
+            <input type="color" value={accent} onChange={(event) => setAccent(event.target.value)} />
+          </label>
+        </div>
         <p>Selected: {selected.length ? selected.join(", ") : "none"}</p>
       </header>
       <section className="map">
         <WorldMap
           mode={mode}
+          theme={theme}
+          themeColors={themeColors}
           scope={{ type: "world" }}
           data={data}
           colorScale={{ type: "linear", domain: [0, 100], range: ["#dbeafe", "#1e40af"] }}

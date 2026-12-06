@@ -32,6 +32,8 @@ export interface ThemePalette {
   labelFill: string;
   /** Halo (stroke) behind labels so they stay legible over any fill. */
   labelHalo: string;
+  /** Border/divider color for the map container (adapts to the theme). */
+  border: string;
   /** Accent used for focus rings, selection highlights and legend emphasis. */
   accent: string;
   /** Tooltip background. */
@@ -58,6 +60,7 @@ export const LIGHT_THEME: ThemePalette = {
   disabledFill: "#cbd5e1",
   labelFill: "#334155",
   labelHalo: "rgb(255 255 255 / 70%)",
+  border: "rgb(15 23 42 / 12%)",
   accent: "#2563eb",
   tooltipBackground: "#0f172a",
   tooltipColor: "#ffffff",
@@ -75,6 +78,7 @@ export const DARK_THEME: ThemePalette = {
   disabledFill: "#475569",
   labelFill: "#e2e8f0",
   labelHalo: "rgb(11 18 32 / 75%)",
+  border: "rgb(226 232 240 / 16%)",
   accent: "#60a5fa",
   tooltipBackground: "#1e293b",
   tooltipColor: "#f8fafc",
@@ -93,6 +97,7 @@ export const THEME_CSS_VARS: Record<keyof ThemePalette, string> = {
   disabledFill: "--wm-disabled-fill",
   labelFill: "--wm-label-fill",
   labelHalo: "--wm-label-halo",
+  border: "--wm-border",
   accent: "--wm-accent",
   tooltipBackground: "--wm-tooltip-background",
   tooltipColor: "--wm-tooltip-color",

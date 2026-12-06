@@ -27,6 +27,12 @@ describe("theme resolution", () => {
     expect(theme.palette.countryFill).toBe("#123456");
     expect(theme.palette.labelFill).toBe(DARK_THEME.labelFill);
   });
+
+  it("includes a theme-aware border role", () => {
+    expect(LIGHT_THEME.border).toMatch(/%/);
+    expect(DARK_THEME.border).toMatch(/%/);
+    expect(resolveTheme("dark", { border: "#000000" }).palette.border).toBe("#000000");
+  });
 });
 
 describe("static SVG theming", () => {
@@ -53,6 +59,7 @@ describe("static SVG theming", () => {
     const svg = renderWorldMapToSvg({ scope: { type: "countries", ids: ["FR"] }, theme: "dark" });
     expect(svg).toContain("--wm-country-fill:#334155");
     expect(svg).toContain("--wm-label-halo:");
+    expect(svg).toContain("--wm-border:");
   });
 });
 
